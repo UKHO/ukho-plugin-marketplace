@@ -23,7 +23,19 @@ const marketplace = `${JSON.stringify({
 }, null, 2)}\n`;
 const release = (tag_name, extra = {}) => ({ tag_name, draft: false, prerelease: true, ...extra });
 const bot = "github-actions[bot]";
+const appBot = "copilot-evals-management[bot]";
+const appUser = { login: appBot, type: "Bot", id: 349124086 };
+const format = (template, ...values) => template.replace(/\{(\d+)\}/g, (_, index) => String(values[index]));
 const mergeTimeline = (nodes = []) => ({ data: { repository: { pullRequest: { timelineItems: { nodes } } } } });
+
+function useEnv(t, values) {
+  const saved = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
+  const apply = (entries) => {
+    for (const [key, value] of Object.entries(entries)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  };
+  t.after(() => apply(saved));
+  apply(values);
+}
 
 function fakeApi(routes) {
   routes = { [actionReleases]: [release("v0.2.1")], graphql: mergeTimeline(), ...routes };
@@ -373,6 +385,127 @@ test("publisher dispatches validation without enabling auto-merge when the push 
   assert.equal(calls.some((call) => call[1] === "pr" && call[2] === "merge"), false);
 });
 
+test("App mode publishes as the App bot, holds drafts, and leaves new heads to the pull_request event", (t) => {
+  useEnv(t, { GH_TOKEN: "synthetic-token", PIN_BOT_LOGIN: appBot });
+  assert.match(planUpdate({ text: marketplace, actionText, api: upstream() }).body, /Merges automatically .* Convert it to a draft to hold it\./);
+  const endpoint = `repos/o/r/pulls?state=open&head=o:${encodeURIComponent(BRANCH)}`;
+  const pr = { number: 7, draft: false, user: { login: appBot, type: "Bot" }, head: { sha: sha("3"), repo: { full_name: "o/r" } }, base: { ref: "main", repo: { default_branch: "main" } } };
+  let created = false;
+  let account = appUser;
+  const api = (path) => path === endpoint ? { status: 200, body: JSON.stringify(created ? [pr] : []) }
+    : path === "repos/o/r" ? { status: 200, body: JSON.stringify({ default_branch: "main" }) }
+      : path === `users/${encodeURIComponent(appBot)}` ? { status: 200, body: JSON.stringify(account) }
+        : { status: 404, body: "{}" };
+  const calls = [];
+  const execute = (command, args) => {
+    calls.push([command, ...args]);
+    if (args[0] === "rev-parse") return sha("3");
+    if (args[0] === "status") return " M marketplace.json";
+    if (args[0] === "pr" && args[1] === "create") created = true;
+    return "";
+  };
+  assert.match(publish(api, "o/r", { title: "update", bodyFile: "body", execute }), /awaiting Validate; it merges automatically/);
+  assert.deepEqual(calls.find((call) => call.includes("commit")).slice(1, 5), ["-c", `user.name=${appBot}`, "-c", `user.email=349124086+${appBot}@users.noreply.github.com`]);
+  assert.equal(calls.filter((call) => call[1] === "pr" && call[2] === "create").length, 1);
+  assert.equal(calls.some((call) => call[1] === "workflow" || (call[1] === "pr" && call[2] === "merge")), false);
+
+  created = false;
+  calls.length = 0;
+  account = { ...appUser, type: "User" };
+  assert.throws(() => publish(api, "o/r", { title: "update", bodyFile: "body", execute }), /not a GitHub App bot account/);
+  assert.equal(calls.some((call) => call[1] === "push"), false);
+
+  created = true;
+  pr.draft = true;
+  calls.length = 0;
+  assert.match(publish(api, "o/r", { title: "update", bodyFile: "body", execute }), /held by a maintainer/);
+  assert.deepEqual(calls, []);
+
+  for (const login of ["[bot]", "github-actions", "evil[bot]\n"]) {
+    process.env.PIN_BOT_LOGIN = login;
+    assert.throws(() => publish(api, "o/r", { title: "update", bodyFile: "body", execute }), /must be a GitHub App bot login/);
+  }
+});
+
+test("App mode retries an unchanged head by rerunning the PR's Validate run, otherwise pushes a fresh head and never dispatches", (t) => {
+  useEnv(t, { GH_TOKEN: "synthetic-token", PIN_BOT_LOGIN: appBot });
+  const mainSha = sha("3"), remoteSha = sha("4"), tree = sha("5"), freshSha = sha("6");
+  const pr = { number: 7, draft: false, user: { login: appBot, type: "Bot" }, head: { sha: remoteSha, repo: { full_name: "o/r" } }, base: { ref: "main", repo: { default_branch: "main" } } };
+  const run = (id, status, extra = {}) => ({ id, event: "pull_request", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status, run_attempt: 1, created_at: `2026-01-0${id}T00:00:00Z`, ...extra });
+  const fork = { head_repository: { full_name: "contributor/r" } };
+  const runsEndpoint = `repos/o/r/actions/workflows/validate.yml/runs?branch=${encodeURIComponent(BRANCH)}`;
+  const prsEndpoint = `repos/o/r/pulls?state=open&head=o:${encodeURIComponent(BRANCH)}`;
+  for (const [runs, action] of [
+    [[], "fresh"],
+    [[run(1, "completed", { conclusion: "failure" })], ["run", "rerun", "1"]],
+    [[run(1, "completed", { conclusion: "failure" }), run(2, "completed", { conclusion: "failure", event: "workflow_dispatch" })], ["run", "rerun", "1"]],
+    [[run(2, "completed", { conclusion: "failure", event: "workflow_dispatch" })], "fresh"],
+    [[run(1, "in_progress")], null],
+    [[run(1, "pending")], null],
+    [[run(1, "requested")], null],
+    [[run(1, "queued", { event: "workflow_dispatch" })], null],
+    [[run(1, "in_progress"), run(2, "completed", { conclusion: "success", event: "workflow_dispatch" })], null],
+    [[run(1, "in_progress"), run(2, "completed", { conclusion: "failure" })], null],
+    [[run(1, "in_progress", { head_sha: sha("9") })], "fresh"],
+    [[run(1, "in_progress", fork)], "fresh"],
+    [[run(1, "completed", { conclusion: "failure" }), run(2, "completed", { conclusion: "failure", ...fork })], ["run", "rerun", "1"]],
+    [[run(1, "completed", { conclusion: "failure", run_attempt: 50 })], "fresh"],
+    [[run(1, "completed", { conclusion: "failure", created_at: "2025-12-01T00:00:00Z" })], "fresh"],
+  ]) {
+    let committed = false, pushed = false;
+    const routes = fakeApi({
+      "repos/o/r/pulls/7": { state: "open", draft: false, head: { sha: remoteSha } },
+      [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
+      [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: appBot }, committer: { login: appBot } }] },
+      [`${runsEndpoint}&per_page=100`]: { workflow_runs: runs },
+      [`users/${encodeURIComponent(appBot)}`]: appUser,
+    });
+    const api = Object.assign((endpoint) => endpoint === prsEndpoint
+      ? { status: 200, body: JSON.stringify([{ ...pr, head: { ...pr.head, sha: pushed ? freshSha : remoteSha } }]) }
+      : routes(endpoint), { calls: routes.calls });
+    const calls = [];
+    const result = publish(api, "o/r", { title: "update", bodyFile: "body", now: () => Date.parse("2026-01-10T00:00:00Z"), execute: (command, args) => {
+      calls.push([command, ...args]);
+      if (args[0] === "rev-parse") return args[1] === "HEAD" ? (committed ? freshSha : mainSha) : tree;
+      if (args[0] === "status") return " M marketplace.json";
+      if (args.includes("commit")) committed = true;
+      if (args[0] === "push") pushed = true;
+      return "";
+    } });
+    assert.match(result, action ? /awaiting Validate/ : /already has a current-head Validate run/);
+    assert.equal(calls.find((call) => call[1] === "push")?.[3], action === "fresh" ? `--force-with-lease=refs/heads/${BRANCH}:${remoteSha}` : undefined);
+    const expected = Array.isArray(action) ? action : undefined;
+    const retries = calls.filter((call) => (call[1] === "workflow" && call[2] === "run") || (call[1] === "run" && call[2] === "rerun"));
+    assert.deepEqual(retries.map((call) => call.slice(1, (expected?.length ?? 0) + 1)), expected ? [expected] : []);
+    assert.equal(calls.some((call) => call[1] === "pr" && call[2] === "merge"), false);
+    assert.equal(api.calls.includes("graphql"), false);
+  }
+});
+
+test("App mode leaves a PR alone when a maintainer drafts it during publication", (t) => {
+  useEnv(t, { GH_TOKEN: "synthetic-token", PIN_BOT_LOGIN: appBot });
+  const mainSha = sha("3"), remoteSha = sha("4"), tree = sha("5");
+  const pr = { number: 7, draft: false, user: { login: appBot, type: "Bot" }, head: { sha: remoteSha, repo: { full_name: "o/r" } }, base: { ref: "main", repo: { default_branch: "main" } } };
+  for (const localTree of [tree, sha("6")]) {
+    const api = fakeApi({
+      [`repos/o/r/pulls?state=open&head=o:${encodeURIComponent(BRANCH)}`]: [pr],
+      "repos/o/r/pulls/7": { state: "open", draft: true, head: { sha: remoteSha } },
+      [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
+      [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: appBot }, committer: { login: appBot } }] },
+      [`users/${encodeURIComponent(appBot)}`]: appUser,
+    });
+    const calls = [];
+    const result = publish(api, "o/r", { title: "update", bodyFile: "body", execute: (command, args) => {
+      calls.push([command, ...args]);
+      if (args[0] === "rev-parse") return args[1] === "HEAD" ? mainSha : localTree;
+      if (args[0] === "status") return " M marketplace.json";
+      return "";
+    } });
+    assert.match(result, /held by a maintainer/);
+    assert.equal(calls.some((call) => call[1] === "push" || call[1] === "api" || call[1] === "workflow" || call[1] === "run" || call[1] === "pr"), false);
+  }
+});
+
 test("publisher disables auto-merge before pushing a replacement PR head", (t) => {
   const savedToken = process.env.GH_TOKEN;
   process.env.GH_TOKEN = "synthetic-token";
@@ -423,7 +556,7 @@ test("publisher reuses a completed exact-head Validate run for auto-merge and ma
       "repos/o/r/pulls/7": { ...pr, auto_merge: manual ? null : { enabled_at: "now" } },
       [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
       [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: bot }, committer: { login: bot } }] },
-      [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl }] },
+      [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl }] },
       [`repos/o/r/commits/${remoteSha}/statuses?per_page=100`]: [{ context: "lint", state: "success", target_url: validationUrl, creator: { login: bot }, description: manual ? MANUAL_STATUS : "Validate passed." }],
     });
     const calls = [];
@@ -475,7 +608,7 @@ test("publisher retries Validate when completion did not bridge status and enabl
   const mainSha = sha("3"), remoteSha = sha("4"), tree = sha("5");
   const pr = { number: 7, state: "open", user: { login: bot, type: "Bot" }, head: { sha: remoteSha, repo: { full_name: "o/r" } }, base: { ref: "main", repo: { default_branch: "main" } } };
   const validationUrl = "https://github.com/o/r/actions/runs/99";
-  const successfulRun = { event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl };
+  const successfulRun = { event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl };
   const validStatus = { context: "lint", state: "success", target_url: validationUrl, creator: { login: bot } };
   const cases = [
     { autoMerge: null, statuses: [] },
@@ -518,8 +651,8 @@ test("publisher selects the newest matching Validate run before inspecting its s
     [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
     [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: bot }, committer: { login: bot } }] },
     [validationRunsEndpoint]: { workflow_runs: [
-      { event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "failure", html_url: "https://github.com/o/r/actions/runs/100", created_at: "2026-02-02T00:00:00Z" },
-      { event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl, created_at: "2026-02-01T00:00:00Z" },
+      { event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "failure", html_url: "https://github.com/o/r/actions/runs/100", created_at: "2026-02-02T00:00:00Z" },
+      { event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: validationUrl, created_at: "2026-02-01T00:00:00Z" },
     ] },
     [`repos/o/r/commits/${remoteSha}/statuses?per_page=100`]: [{ context: "lint", state: "success", target_url: validationUrl, creator: { login: bot } }],
   });
@@ -544,7 +677,7 @@ test("publisher refuses completed validation reuse if the PR head changed during
     "repos/o/r/pulls/7": { ...pr, head: { ...pr.head, sha: sha("a") }, auto_merge: { enabled_at: "now" } },
     [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
     [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: bot }, committer: { login: bot } }] },
-    [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: "https://github.com/o/r/actions/runs/99" }] },
+    [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status: "completed", conclusion: "success", html_url: "https://github.com/o/r/actions/runs/99" }] },
   });
   const calls = [];
   assert.throws(() => publish(api, "o/r", { title: "update", bodyFile: "body", execute: (command, args) => {
@@ -567,7 +700,7 @@ test("publisher avoids duplicate Validate dispatch while the current-head run is
       [`repos/o/r/pulls?state=open&head=o:${encodeURIComponent(BRANCH)}`]: [pr],
       [`repos/o/r/branches/${encodeURIComponent(BRANCH)}`]: { commit: { sha: remoteSha, commit: { tree: { sha: tree } }, parents: [{ sha: mainSha }] } },
       [`repos/o/r/compare/${mainSha}...${remoteSha}`]: { ahead_by: 1, behind_by: 0, commits: [{ author: { login: bot }, committer: { login: bot } }] },
-      [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_branch: BRANCH, head_sha: remoteSha, status }] },
+      [validationRunsEndpoint]: { workflow_runs: [{ event: "workflow_dispatch", head_repository: { full_name: "o/r" }, head_branch: BRANCH, head_sha: remoteSha, status }] },
     });
     const calls = [];
     publish(api, "o/r", { title: "update", bodyFile: "body", execute: (command, args) => {
@@ -604,7 +737,7 @@ test("publication refuses duplicate automation PRs", (t) => {
 test("plan reconciles existing plugin PRs unless workflow_dispatch is a dry run", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "pin-test-"));
   const previous = process.cwd();
-  const env = ["GITHUB_REPOSITORY", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "PIN_AUTOMATION_DRY_RUN"];
+  const env = ["GITHUB_REPOSITORY", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "PIN_AUTOMATION_DRY_RUN", "PIN_BOT_LOGIN"];
   const saved = Object.fromEntries(env.map((key) => [key, process.env[key]]));
   t.after(() => {
     process.chdir(previous);
@@ -629,7 +762,7 @@ test("plan reconciles existing plugin PRs unless workflow_dispatch is a dry run"
   mkdirSync(".github");
   writeFileSync(ACTION_PIN, actionText);
   const releasesEndpoint = "repos/github/evals/releases?per_page=100&page=1";
-  const runScenario = ({ blocked = false, dryRun = false, headChange, releaseResponse, held = false } = {}) => {
+  const runScenario = ({ blocked = false, dryRun = false, headChange, releaseResponse, held = false, draftBeforeClose = false } = {}) => {
     writeFileSync("marketplace.json", marketplace);
     writeFileSync(process.env.GITHUB_OUTPUT, "");
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, "");
@@ -650,7 +783,8 @@ test("plan reconciles existing plugin PRs unless workflow_dispatch is a dry run"
         prReads += 1;
         const changed = headChange === "before-disable" || (headChange === "before-close" && prReads > 1);
         const value = changed ? { ...currentPr, head: { ...currentPr.head, sha: sha("a") } }
-          : held ? { ...currentPr, auto_merge: null } : currentPr;
+          : held ? { ...currentPr, auto_merge: null }
+            : draftBeforeClose && prReads > 1 ? { ...currentPr, draft: true } : currentPr;
         return { status: 200, body: JSON.stringify(value) };
       }
       return { status: 404, body: "{}" };
@@ -696,6 +830,13 @@ test("plan reconciles existing plugin PRs unless workflow_dispatch is a dry run"
   assert.match(dryRun.output, /changed=false/);
   assert.equal(dryRun.requests.includes(prListEndpoint), false);
   assert.deepEqual(dryRun.calls, []);
+
+  process.env.PIN_BOT_LOGIN = appBot;
+  pr.user = { login: appBot, type: "Bot" };
+  const appStale = runScenario();
+  assert.ok(appStale.calls.some((call) => call[1] === "pr" && call[2] === "close"));
+  const draftedBeforeClose = runScenario({ draftBeforeClose: true });
+  assert.equal(draftedBeforeClose.calls.some((call) => call[1] === "pr" && call[2] === "close"), false, "a draft made before cleanup must stay open");
 });
 
 test("publisher rejects missing credentials and does not continue after an upstream API denial", (t) => {
@@ -766,7 +907,7 @@ test("publication creates one PR and fails closed if creation fails", (t) => {
   } }), /creation failed/);
 });
 
-test("workflow is canonical-only, keyless, and dry-run by default", () => {
+test("workflow is canonical-only, dry-run by default, and uses the App only when configured", () => {
   const workflow = parse(readFileSync(resolve(root, ".github/workflows/update-pins.yml"), "utf8"));
   assert.deepEqual(Object.keys(workflow.jobs), ["update"]);
   assert.deepEqual(workflow.permissions, { contents: "write", "pull-requests": "write", actions: "write" });
@@ -778,11 +919,45 @@ test("workflow is canonical-only, keyless, and dry-run by default", () => {
   assert.equal(allowed("github/plugin-marketplace-starter", "schedule", "false"), false);
   assert.equal(allowed("github/plugin-marketplace-starter", "workflow_dispatch", "false"), true);
   assert.equal(allowed("other/template", "workflow_dispatch", "true"), false);
-  const planStep = workflow.jobs.update.steps.find((step) => step.id === "plan");
+  const { steps } = workflow.jobs.update;
+  const planStep = steps.find((step) => step.id === "plan");
   assert.equal(planStep.env.PIN_AUTOMATION_DRY_RUN, "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}");
+  // The App key lives only in the default-branch-restricted environment, without creating deployments.
+  assert.deepEqual(workflow.jobs.update.environment, { name: "pin-automation", deployment: false });
   const text = JSON.stringify(workflow);
-  assert.doesNotMatch(text, /secrets\.|create-github-app-token|environment|enqueue/);
+  assert.deepEqual([...text.matchAll(/secrets\.\w+/g)].map(([match]) => match), ["secrets.PIN_APP_PRIVATE_KEY"]);
+  assert.doesNotMatch(text, /enqueue/);
   assert.match(text, /inputs\.dry_run/);
+  const appIndex = steps.findIndex((step) => step.id === "app");
+  const publishStep = steps.at(-1);
+  assert.ok(steps.indexOf(planStep) < appIndex && appIndex < steps.length - 1);
+  assert.match(steps[appIndex].uses, /^actions\/create-github-app-token@[0-9a-f]{40}$/);
+  assert.deepEqual(steps[appIndex].with, {
+    "client-id": "${{ vars.PIN_APP_CLIENT_ID }}",
+    "private-key": "${{ secrets.PIN_APP_PRIVATE_KEY }}",
+    "permission-actions": "write",
+    "permission-contents": "write",
+    "permission-pull-requests": "write",
+  });
+  assert.match(publishStep.run, /update-pins\.mjs publish/);
+  const evaluate = (expression, clientId, extra = {}) => runInNewContext(expression.replace(/^\$\{\{\s*|\s*\}\}$/g, ""), {
+    format,
+    github: { event_name: "schedule", token: "actions-token" },
+    inputs: { dry_run: false },
+    steps: { plan: { outputs: { changed: "true" } }, app: { outputs: { token: "app-token" } } },
+    vars: { PIN_APP_CLIENT_ID: clientId, PIN_APP_SLUG: "copilot-evals-management" },
+    ...extra,
+  });
+  assert.equal(Boolean(evaluate(steps[appIndex].if, "client")), true);
+  assert.equal(Boolean(evaluate(steps[appIndex].if, "")), false);
+  assert.equal(Boolean(evaluate(steps[appIndex].if, "client", { github: { event_name: "workflow_dispatch" }, inputs: { dry_run: true } })), false);
+  assert.equal(Boolean(evaluate(steps[appIndex].if, "client", { steps: { plan: { outputs: { changed: "false" } } } })), false);
+  assert.equal(evaluate(publishStep.env.GH_TOKEN, "client"), "app-token");
+  assert.equal(evaluate(publishStep.env.GH_TOKEN, ""), "actions-token");
+  for (const step of [planStep, publishStep]) {
+    assert.equal(evaluate(step.env.PIN_BOT_LOGIN, "client"), appBot);
+    assert.equal(evaluate(step.env.PIN_BOT_LOGIN, ""), bot);
+  }
 });
 
 test("all comparison jobs execute the same base-pinned Action; the reporting job never checks out PR code", () => {
