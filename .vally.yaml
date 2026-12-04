@@ -21,6 +21,29 @@ environments:
       - ../../../../plugins/marketplace-maintainer/skills/update-remote-pins
       - ../../../../plugins/marketplace-maintainer/skills/release-plugins
       - ../../../../plugins/pr-description/skills/pr-description
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-agent-model-selection
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-agent-question-resolution
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-architecture-decision-records
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-architecture-planning
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-codebase-research
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-code-review
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-agent
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-instruction
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-prompt
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-skill
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-runbook
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-implement
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-lifecycle-core
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-local-git-checkpoints
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-maintain-copilot-artifacts
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-plan
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-remediate-review
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-research
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-review
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-safe-implementation
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-stage-assurance
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-test-design
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-wiki-maintenance
     # Vally runs setup in each trial workspace; Copilot discovers these skills natively.
     commands:
       - >-
