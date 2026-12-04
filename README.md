@@ -234,6 +234,8 @@ commands, and Bash and PowerShell eval setup.
 This marketplace and its local plugins use the [MIT License](LICENSE), retaining
 GitHub's copyright for the template and adding UK Hydrographic Office copyright.
 
+© Crown Copyright (UK Hydrographic Office)
+
 Remote plugins retain their upstream licenses. GitHub Copilot Evals is source
 available under the [GitHub Limited Use Source License](https://github.com/github/evals/blob/main/LICENSE).
 It isn't MIT-licensed or open source.

@@ -15,6 +15,10 @@ and report them responsibly.
 
 Instead, please email **UKHO-ITSO@gov.uk**.
 
+<!-- TODO: confirm the security contact. UKHO/.github/SECURITY.md uses
+UKHO-ITSO@gov.uk, UKHO/docs RepositorySetupPolicy.md uses UKHO-ITSO@ukho.gov.uk,
+and many UKHO service repositories use UKHO-ITSO@gov.co.uk. -->
+
 Please include as much of the information listed below as you can to help us better understand and resolve the issue:
 
   * The type of issue (e.g., buffer overflow, SQL injection, or cross-site scripting)
