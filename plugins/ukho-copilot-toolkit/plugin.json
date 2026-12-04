@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ukho-copilot-toolkit",
+  "version": "0.1.0",
+  "description": "Run the RPIR (Research, Plan, Implement, Review) lifecycle with coordinator agents, specialist workers, and supporting skills.",
+  "license": "MIT",
+  "repository": "https://github.com/UKHO/ukho-plugin-marketplace"
+}

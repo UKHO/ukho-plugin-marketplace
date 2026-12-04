@@ -20,6 +20,7 @@ Included local maintenance plugins and optional remote plugins:
 | [plugin-authoring](plugins/plugin-authoring/) | Scaffold, try locally, and prepare contributions to this plugin marketplace. |
 | [marketplace-maintainer](plugins/marketplace-maintainer/) | Review contributed plugins, maintain remote pins, and prepare marketplace releases. |
 | [pr-description](plugins/pr-description/) | Draft structured pull request descriptions from supplied change notes or diffs without inventing unshipped work. |
+| [ukho-copilot-toolkit](plugins/ukho-copilot-toolkit/) | Run the RPIR (Research, Plan, Implement, Review) lifecycle with coordinator agents, specialist workers, and supporting skills. |
 | [GitHub Copilot Evals (Preview)](https://github.com/github/evals/blob/main/README.md) (`eval`, optional remote) | Create, run, review, and compare evals for your Copilot customizations. |
 
 ## Background
@@ -78,6 +79,7 @@ copilot plugin marketplace browse ukho-plugin-marketplace
 copilot plugin install plugin-authoring@ukho-plugin-marketplace
 copilot plugin install marketplace-maintainer@ukho-plugin-marketplace
 copilot plugin install pr-description@ukho-plugin-marketplace
+copilot plugin install ukho-copilot-toolkit@ukho-plugin-marketplace
 ```
 
 For optional GitHub Copilot Evals, install it explicitly:
