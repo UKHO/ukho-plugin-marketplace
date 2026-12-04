@@ -17,8 +17,9 @@ time. Remote plugins retain their upstream support arrangements.
 ## Private reports
 
 Report vulnerabilities privately using [SECURITY.md](SECURITY.md), not public
-issues. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for conduct concerns and
-the pending private enforcement-contact decision.
+issues. Report Code of Conduct issues privately to
+SoftwareEngineeringManagers@UKHO.gov.uk; see
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Support scope
 

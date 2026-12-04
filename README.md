@@ -53,14 +53,11 @@ install commands use that same identity.
 
 Before the first UKHO release:
 
-1. Confirm the private enforcement contact in
-   [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md); it currently contains an explicit
-   TODO.
-2. Review the bundled plugins and [add a UKHO plugin](#add-a-plugin) when ready.
+1. Review the bundled plugins and [add a UKHO plugin](#add-a-plugin) when ready.
    Keep initial versions for unreleased first-release customization and add
    changes to the existing changelog entries. After release, follow the
    [version rules](#add-a-plugin).
-3. Have a maintainer configure branch protection or a ruleset for the default
+2. Have a maintainer configure branch protection or a ruleset for the default
    branch, then [add the marketplace in Copilot](#use-the-marketplace) and
    check that its plugins install.
 
@@ -251,7 +248,8 @@ for the whole repository through [.github/CODEOWNERS](.github/CODEOWNERS).
 Use this repository's issues for non-sensitive questions and bug reports; see
 [SUPPORT.md](SUPPORT.md). Follow [SECURITY.md](SECURITY.md) to report a
 vulnerability privately, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for
-community standards and the pending private enforcement-contact decision.
+community standards. Report Code of Conduct issues privately to
+SoftwareEngineeringManagers@UKHO.gov.uk.
 
 ## Acknowledgement
 
