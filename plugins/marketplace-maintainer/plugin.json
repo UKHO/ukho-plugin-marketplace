@@ -4,5 +4,5 @@
   "version": "0.2.0",
   "description": "Review contributed plugins, maintain remote pins, and prepare marketplace releases.",
   "license": "MIT",
-  "repository": "https://github.com/github/plugin-marketplace-starter"
+  "repository": "https://github.com/UKHO/ukho-plugin-marketplace"
 }

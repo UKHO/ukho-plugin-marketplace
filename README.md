@@ -1,10 +1,9 @@
-# Plugin marketplace starter
+# UKHO Copilot plugin marketplace
 
-A GitHub template for setting up and maintaining a GitHub Copilot plugin
-marketplace: one repository that lists the plugins your team shares. It works
-for a team in an organization and for one person with a personal account.
+A GitHub Copilot plugin marketplace for the UK Hydrographic Office (UKHO):
+one repository for discovering, sharing and maintaining Copilot plugins.
 
-**Status:** active development. GitHub maintains this template; see
+**Status:** active development, preparing its first UKHO release. See
 [Maintainers](#maintainers) and [Support](#support).
 
 One file makes the repository a marketplace: the **catalog**,
@@ -12,7 +11,7 @@ One file makes the repository a marketplace: the **catalog**,
 plugins. Local plugins live in their own folders under [plugins/](plugins/). People
 add the marketplace and install only the plugins they want.
 
-## What's in the starter
+## Available plugins
 
 Included local maintenance plugins and optional remote plugins:
 
@@ -25,12 +24,12 @@ Included local maintenance plugins and optional remote plugins:
 
 ## Background
 
-Teams that share Copilot customizations need a catalog and a simple way to add,
-remove, and review plugins. This template sets that up in one repository, so
-you can start sharing plugins right away.
+UKHO teams sharing Copilot customizations need a catalog and a simple way to
+add, remove and review plugins. This marketplace provides that shared foundation,
+with bundled tools for plugin authoring and marketplace maintenance.
 
 Planned work and known gaps are in the
-[open issues](https://github.com/github/plugin-marketplace-starter/issues).
+[open issues](https://github.com/UKHO/ukho-plugin-marketplace/issues).
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Requirements
@@ -45,37 +44,25 @@ For marketplace development and evals, use this shared setup.
 - **Vally ([`@microsoft/vally-cli`](https://www.npmjs.com/package/@microsoft/vally-cli)) 0.21.0**, pinned in `package.json`.
 - **Git 2.28.0+**.
 
-## Make it yours
+## Marketplace setup
 
-1. Click **Use this template** on GitHub and clone your new repository.
-2. Name your marketplace. In [marketplace.json](marketplace.json), set `name`
-   (unique, lowercase, and hyphenated) and `owner.name`. Use the new name in
-   [.github/copilot/settings.json](.github/copilot/settings.json), as the key
-   under `extraKnownMarketplaces` and after the `@` in each `enabledPlugins`
-   key, and set `name` in [package.json](package.json) too. Sync just the two
-   root `name` fields in `package-lock.json` (top-level and `packages[""]`);
-   no dependency install is needed.
-3. Update the install commands in this README and in each plugin's README: use
-   your repository instead of `github/plugin-marketplace-starter` or
-   `OWNER/REPO`, and your marketplace name after the `@`. Set `repository` in
-   each plugin's `plugin.json` to your repository's URL. Before your first
-   release, keep initial plugin versions and add changes to their existing
-   changelog entries. For plugins you've already released, use the
+The marketplace is named `ukho-plugin-marketplace` and owned by the
+UK Hydrographic Office in [marketplace.json](marketplace.json).
+[Repository settings](.github/copilot/settings.json), package metadata and
+install commands use that same identity.
+
+Before the first UKHO release:
+
+1. Confirm the code owners in [.github/CODEOWNERS](.github/CODEOWNERS) and the
+   private enforcement contact in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md);
+   both currently contain explicit TODOs.
+2. Review the bundled plugins and [add a UKHO plugin](#add-a-plugin) when ready.
+   Keep initial versions for unreleased first-release customization and add
+   changes to the existing changelog entries. After release, follow the
    [version rules](#add-a-plugin).
-4. Keep the included plugins if they fit your team, or
-   [remove them](#remove-a-plugin).
-5. [Add your first plugin](#add-a-plugin).
-6. Replace what's meant for this template: add your own copyright line to
-   [LICENSE](LICENSE) below GitHub's, rewrite this README's title,
-   introduction, Background, Maintainers, Support, and Acknowledgement, name
-   real owners in [.github/CODEOWNERS](.github/CODEOWNERS), and put your own
-   contacts in [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), and the
-   enforcement sections of [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Keep
-   applicable legal terms. Point the fork and compare links in
-   [CONTRIBUTING.md](CONTRIBUTING.md) at your repository.
-7. Push, turn on branch protection or a ruleset for your default branch, and
-   [add your marketplace in Copilot](#use-the-marketplace) to check that its
-   plugins install.
+3. Have a maintainer configure branch protection or a ruleset for the default
+   branch, then [add the marketplace in Copilot](#use-the-marketplace) and
+   check that its plugins install.
 
 ## Use the marketplace
 
@@ -89,17 +76,17 @@ CLI with `--plugin-dir` for each local plugin as shown in the
 For installation from GitHub after publication:
 
 ```sh
-copilot plugin marketplace add github/plugin-marketplace-starter
-copilot plugin marketplace browse plugin-marketplace-starter
-copilot plugin install plugin-authoring@plugin-marketplace-starter
-copilot plugin install marketplace-maintainer@plugin-marketplace-starter
-copilot plugin install pr-description@plugin-marketplace-starter
+copilot plugin marketplace add UKHO/ukho-plugin-marketplace
+copilot plugin marketplace browse ukho-plugin-marketplace
+copilot plugin install plugin-authoring@ukho-plugin-marketplace
+copilot plugin install marketplace-maintainer@ukho-plugin-marketplace
+copilot plugin install pr-description@ukho-plugin-marketplace
 ```
 
 For optional GitHub Copilot Evals, install it explicitly:
 
 ```sh
-copilot plugin install eval@plugin-marketplace-starter
+copilot plugin install eval@ukho-plugin-marketplace
 ```
 
 See its [upstream setup guidance](https://github.com/github/evals/blob/main/README.md#install),
@@ -126,7 +113,7 @@ The `add-plugin` skill does these steps for you. By hand:
      "version": "0.1.0",
      "description": "Draft release notes from merged pull requests.",
      "license": "MIT",
-     "repository": "https://github.com/OWNER/REPO"
+     "repository": "https://github.com/UKHO/ukho-plugin-marketplace"
    }
    ```
 
@@ -244,9 +231,8 @@ commands, and Bash and PowerShell eval setup.
 
 ## License
 
-This template and its local plugins use the [MIT License](LICENSE). Keep its
-`Copyright` line for code you kept from the template, and add your own line
-below it.
+This marketplace and its local plugins use the [MIT License](LICENSE), retaining
+GitHub's copyright for the template and adding UK Hydrographic Office copyright.
 
 Remote plugins retain their upstream licenses. GitHub Copilot Evals is source
 available under the [GitHub Limited Use Source License](https://github.com/github/evals/blob/main/LICENSE).
@@ -254,18 +240,22 @@ It isn't MIT-licensed or open source.
 
 ## Maintainers
 
-GitHub's Copilot Evals team, `@github/code-ai-evals`, maintains this template.
-[.github/CODEOWNERS](.github/CODEOWNERS) lists the code owners who review
-changes.
+This marketplace is maintained under the UK Hydrographic Office organisation.
+TODO: confirm the responsible UKHO team and record its review ownership in
+[.github/CODEOWNERS](.github/CODEOWNERS).
 
 ## Support
 
-See [SUPPORT.md](SUPPORT.md) for how to ask questions and report bugs, and
-[SECURITY.md](SECURITY.md) for how to report a vulnerability privately.
+Use this repository's issues for non-sensitive questions and bug reports; see
+[SUPPORT.md](SUPPORT.md). Follow [SECURITY.md](SECURITY.md) to report a
+vulnerability privately, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for
+community standards and the pending private enforcement-contact decision.
 
 ## Acknowledgement
 
-This template builds on the [Agent Plugins](https://agent-plugins.org/)
-standard and runs its evals with [Vally](https://microsoft.github.io/vally/).
-Thanks to [@digitarald](https://github.com/digitarald), who wrote its first
-version, and to everyone who's contributed since.
+UKHO's marketplace is based on GitHub's
+[plugin marketplace starter](https://github.com/github/plugin-marketplace-starter).
+It builds on the [Agent Plugins](https://agent-plugins.org/) standard and runs
+its evals with [Vally](https://microsoft.github.io/vally/).
+Thanks to [@digitarald](https://github.com/digitarald), the starter's original
+author, and to its contributors for the foundation.

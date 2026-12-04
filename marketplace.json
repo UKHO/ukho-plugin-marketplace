@@ -1,7 +1,7 @@
 {
-  "name": "plugin-marketplace-starter",
+  "name": "ukho-plugin-marketplace",
   "owner": {
-    "name": "GitHub"
+    "name": "UK Hydrographic Office"
   },
   "plugins": [
     {

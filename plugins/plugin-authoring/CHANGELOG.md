@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Customize repository metadata and installation commands for UKHO's marketplace before its first release.
 - Make fresh-session testing of new and edited plugins from the current checkout the default, with a command-preparation smoke case and separate optional installation checks.
 - Create the complete scaffold before registration and use known install URLs.
 - Distinguish released changes from unreleased first versions without lowering versions.

@@ -1,6 +1,6 @@
 {
   "extraKnownMarketplaces": {
-    "plugin-marketplace-starter": {
+    "ukho-plugin-marketplace": {
       "source": {
         "source": "directory",
         "path": "."
@@ -8,7 +8,7 @@
     }
   },
   "enabledPlugins": {
-    "marketplace-maintainer@plugin-marketplace-starter": true,
-    "plugin-authoring@plugin-marketplace-starter": true
+    "marketplace-maintainer@ukho-plugin-marketplace": true,
+    "plugin-authoring@ukho-plugin-marketplace": true
   }
 }

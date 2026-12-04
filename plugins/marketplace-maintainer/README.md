@@ -12,8 +12,8 @@ checkout of this marketplace.
 ## Install
 
 ```sh
-copilot plugin marketplace add github/plugin-marketplace-starter
-copilot plugin install marketplace-maintainer@plugin-marketplace-starter
+copilot plugin marketplace add UKHO/ukho-plugin-marketplace
+copilot plugin install marketplace-maintainer@ukho-plugin-marketplace
 ```
 
 ## Try it
