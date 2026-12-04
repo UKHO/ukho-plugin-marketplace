@@ -53,9 +53,9 @@ install commands use that same identity.
 
 Before the first UKHO release:
 
-1. Confirm the code owners in [.github/CODEOWNERS](.github/CODEOWNERS) and the
-   private enforcement contact in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md);
-   both currently contain explicit TODOs.
+1. Confirm the private enforcement contact in
+   [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md); it currently contains an explicit
+   TODO.
 2. Review the bundled plugins and [add a UKHO plugin](#add-a-plugin) when ready.
    Keep initial versions for unreleased first-release customization and add
    changes to the existing changelog entries. After release, follow the
@@ -243,8 +243,8 @@ It isn't MIT-licensed or open source.
 ## Maintainers
 
 This marketplace is maintained under the UK Hydrographic Office organisation.
-TODO: confirm the responsible UKHO team and record its review ownership in
-[.github/CODEOWNERS](.github/CODEOWNERS).
+[@UKHO/principals](https://github.com/orgs/UKHO/teams/principals) owns review
+for the whole repository through [.github/CODEOWNERS](.github/CODEOWNERS).
 
 ## Support
 
