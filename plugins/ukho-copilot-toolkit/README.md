@@ -32,8 +32,14 @@ copilot plugin install ukho-copilot-toolkit@ukho-plugin-marketplace
 
 ## Try it
 
+Select the **RPIR Research** agent first, then run:
+
 > /rpir-research Add input validation to the export command.
 
-The coordinators write lifecycle records only in your workspace, and Git
-checkpoints only when an approved Plan allows them. The agents request the
-`fusion` model, which your host might not offer.
+The stage skills don't select an agent for you; each one stops if the matching
+RPIR coordinator isn't the active agent.
+
+The coordinators write lifecycle records only in your workspace. They make
+local Git checkpoints only when an approved Plan allows them, or when you
+explicitly grant a bounded checkpoint for a saved Research, Plan or Review
+record. The agents request the `fusion` model, which your host might not offer.
