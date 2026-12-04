@@ -915,9 +915,9 @@ test("workflow is canonical-only, dry-run by default, and uses the App only when
   assert.equal(workflow.on.workflow_run, undefined);
   const condition = workflow.jobs.update.if;
   const allowed = (repo, event, enabled) => Boolean(runInNewContext(condition, { github: { repository: repo, event_name: event }, vars: { PIN_AUTOMATION: enabled } }));
-  assert.equal(allowed("github/plugin-marketplace-starter", "schedule", "true"), true);
-  assert.equal(allowed("github/plugin-marketplace-starter", "schedule", "false"), false);
-  assert.equal(allowed("github/plugin-marketplace-starter", "workflow_dispatch", "false"), true);
+  assert.equal(allowed("UKHO/ukho-plugin-marketplace", "schedule", "true"), true);
+  assert.equal(allowed("UKHO/ukho-plugin-marketplace", "schedule", "false"), false);
+  assert.equal(allowed("UKHO/ukho-plugin-marketplace", "workflow_dispatch", "false"), true);
   assert.equal(allowed("other/template", "workflow_dispatch", "true"), false);
   const { steps } = workflow.jobs.update;
   const planStep = steps.find((step) => step.id === "plan");

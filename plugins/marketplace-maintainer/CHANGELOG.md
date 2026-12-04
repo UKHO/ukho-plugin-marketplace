@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Customize repository metadata and installation commands for UKHO's marketplace before its first release.
 - Route confirmed first-release note requests through the release skill even when no files need changing.
 - Document one keyless Plugin and Action pin PR with a trusted Validate completion gate, up-to-date checks, and required human CodeOwner approval.
 - Document the maintainer-dispatched Validate run that completes a pin PR, since the updater's own dispatch can't start the completion gate.

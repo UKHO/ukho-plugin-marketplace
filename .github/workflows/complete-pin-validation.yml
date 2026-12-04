@@ -11,7 +11,7 @@ permissions:
   id-token: write
 concurrency:
   group: >-
-    ${{ github.repository == 'github/plugin-marketplace-starter' &&
+    ${{ github.repository == 'UKHO/ukho-plugin-marketplace' &&
     vars.PIN_AUTOMATION == 'true' &&
     (github.event.workflow_run.event == 'workflow_dispatch' || (vars.PIN_APP_CLIENT_ID != '' && github.event.workflow_run.event == 'pull_request')) &&
     github.event.workflow_run.conclusion == 'success' &&
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   validate:
     if: >-
-      github.repository == 'github/plugin-marketplace-starter' &&
+      github.repository == 'UKHO/ukho-plugin-marketplace' &&
       vars.PIN_AUTOMATION == 'true' &&
       (github.event.workflow_run.event == 'workflow_dispatch' || (vars.PIN_APP_CLIENT_ID != '' && github.event.workflow_run.event == 'pull_request')) &&
       github.event.workflow_run.conclusion == 'success' &&

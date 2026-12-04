@@ -1,7 +1,7 @@
 # Contributing
 
-[fork]: https://github.com/github/plugin-marketplace-starter/fork
-[pr]: https://github.com/github/plugin-marketplace-starter/compare
+[fork]: https://github.com/UKHO/ukho-plugin-marketplace/fork
+[pr]: https://github.com/UKHO/ukho-plugin-marketplace/compare
 
 Hi there! We're thrilled that you'd like to contribute to this project. Your
 help is essential for keeping it great.

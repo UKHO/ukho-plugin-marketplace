@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { completePinValidation, verifyCurrentPinPr } from "./pin-validation.mjs";
 import { ACTION_PIN, BRANCH, MANUAL_STATUS } from "./update-pins.mjs";
 
-const repo = "github/plugin-marketplace-starter";
+const repo = "UKHO/ukho-plugin-marketplace";
 const baseSha = "a".repeat(40);
 const headSha = "b".repeat(40);
 const oldPinSha = "c".repeat(40);
@@ -57,7 +57,7 @@ function fixture({ kind = "action", change = {}, failStatus = false, author = "g
     head_repository: { full_name: repo },
     head_branch: prBranch,
     head_sha: headSha,
-    html_url: "https://github.com/github/plugin-marketplace-starter/actions/runs/99",
+    html_url: "https://github.com/UKHO/ukho-plugin-marketplace/actions/runs/99",
   };
   const routes = {
     graphql: { data: { repository: { pullRequest: { timelineItems: { nodes: [] } } } } },
@@ -65,7 +65,7 @@ function fixture({ kind = "action", change = {}, failStatus = false, author = "g
     [`repos/${repo}/actions/runs/99`]: workflowRun,
     [`repos/${repo}/actions/runs/99/jobs?per_page=100&page=1`]: { jobs: [{ name: "lint", conclusion: "success" }] },
     [`repos/${repo}`]: { default_branch: "main" },
-    [`repos/${repo}/pulls?state=open&head=github:${encodeURIComponent(prBranch)}`]: change.noPr ? [] : change.multiplePrs ? [listedPr, { ...listedPr, number: 43 }] : [listedPr],
+    [`repos/${repo}/pulls?state=open&head=${repo.split("/")[0]}:${encodeURIComponent(prBranch)}`]: change.noPr ? [] : change.multiplePrs ? [listedPr, { ...listedPr, number: 43 }] : [listedPr],
     [`repos/${repo}/pulls/42`]: activePr,
     [`repos/${repo}/commits/${headSha}`]: commit,
     [`repos/${repo}/pulls/42/files?per_page=100&page=1`]: files,
@@ -618,7 +618,7 @@ test("workflow runs trusted default-branch code with scoped permissions", () => 
   assert.equal(workflow.concurrency["cancel-in-progress"], false);
   assert.deepEqual(publisher.concurrency, { group: "update-plugin-pin", "cancel-in-progress": false });
   assert.equal(workflow.on.pull_request_target, undefined);
-  assert.match(workflow.jobs.validate.if, /github\.repository == 'github\/plugin-marketplace-starter'/);
+  assert.match(workflow.jobs.validate.if, /github\.repository == 'UKHO\/ukho-plugin-marketplace'/);
   assert.match(workflow.jobs.validate.if, /vars\.PIN_AUTOMATION == 'true'/);
   const checkout = workflow.jobs.validate.steps.find((step) => step.uses?.startsWith("actions/checkout@"));
   assert.equal(checkout.with.ref, "${{ github.event.repository.default_branch }}");
@@ -647,7 +647,7 @@ test("workflow runs trusted default-branch code with scoped permissions", () => 
     assert.equal(login(""), "github-actions[bot]");
   }
   const pinJob = validate.jobs["validate-pin"];
-  assert.match(pinJob.if, /github\.repository == 'github\/plugin-marketplace-starter'/);
+  assert.match(pinJob.if, /github\.repository == 'UKHO\/ukho-plugin-marketplace'/);
   assert.deepEqual(pinJob.permissions, { contents: "read", "pull-requests": "read" });
   const pinCheckout = pinJob.steps.find((step) => step.uses?.startsWith("actions/checkout@"));
   assert.equal(pinCheckout.with.ref, "${{ github.event.repository.default_branch }}");

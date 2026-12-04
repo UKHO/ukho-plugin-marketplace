@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { githubApi } from "./check-remote-pins.mjs";
 import { ACTION_PIN, BRANCH, appMode, botLogin, hasMaintainerHold, parseActionPin, planUpdate, MANUAL_STATUS, verifyForwardRelease } from "./update-pins.mjs";
 
-const canonical = "github/plugin-marketplace-starter";
+const canonical = "UKHO/ukho-plugin-marketplace";
 
 function parseStableVersion(version) {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);

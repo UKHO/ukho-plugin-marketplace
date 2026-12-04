@@ -9,8 +9,8 @@ Draft structured pull request descriptions from supplied change notes or diffs w
 ## Install
 
 ```sh
-copilot plugin marketplace add github/plugin-marketplace-starter
-copilot plugin install pr-description@plugin-marketplace-starter
+copilot plugin marketplace add UKHO/ukho-plugin-marketplace
+copilot plugin install pr-description@ukho-plugin-marketplace
 ```
 
 ## Try it

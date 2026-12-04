@@ -11,8 +11,8 @@ Scaffold, try locally, and prepare contributions to this plugin marketplace.
 ## Install
 
 ```sh
-copilot plugin marketplace add github/plugin-marketplace-starter
-copilot plugin install plugin-authoring@plugin-marketplace-starter
+copilot plugin marketplace add UKHO/ukho-plugin-marketplace
+copilot plugin install plugin-authoring@ukho-plugin-marketplace
 ```
 
 ## Try it
