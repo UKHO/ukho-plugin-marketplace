@@ -13,11 +13,7 @@ and report them responsibly.
 
 **Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
-Instead, please email **UKHO-ITSO@gov.uk**.
-
-<!-- TODO: confirm the security contact. UKHO/.github/SECURITY.md uses
-UKHO-ITSO@gov.uk, UKHO/docs RepositorySetupPolicy.md uses UKHO-ITSO@ukho.gov.uk,
-and many UKHO service repositories use UKHO-ITSO@gov.co.uk. -->
+Instead, please email **UKHO-ITSO@ukho.gov.uk**.
 
 Please include as much of the information listed below as you can to help us better understand and resolve the issue:
 
