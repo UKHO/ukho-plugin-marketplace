@@ -8,10 +8,6 @@ user-invocable: false
 
 Create the smallest complete, portable Agent Skill for a repeatable task that benefits from a procedure or bundled resources.
 
-## Toolkit menu metadata
-
-This authoring guidance is general. For this Toolkit repository, keep the five RPIR stage Skills user-invocable and model-disabled, while every other Toolkit Skill is hidden from the menu and remains model-usable unless the repository deliberately changes that general authoring choice. Repository-only refactoring is excluded from the distributed payload but is still hidden here.
-
 ## Trigger and primitive selection
 
 - The request describes a reusable, multi-step capability.
@@ -29,10 +25,15 @@ Default to repository scope under `.github/skills/`. Use personal scope only whe
 ## Procedure
 
 1. Classify the request and confirm that a Skill is the appropriate primitive.
-2. Inspect relevant local customizations and documentation, then capture the artifact contract described above.
+2. Inspect relevant local customizations and documentation, identify the existing owner of relevant guidance and its consumers, then capture the artifact contract described above. Refine a suitable owner first when it can meet the need within its existing scope; propose a separate artifact only when no suitable owner fits. Do not broaden a Skill's trigger or portable boundary, or duplicate its contract, to force reuse.
 3. Draft the concise `SKILL.md` and add only resources required by the workflow.
 4. Link each required bundled resource from `SKILL.md` using a relative Markdown link. Use `references/` for detailed guidance, `templates/` for starter files Copilot will modify, `assets/` for unchanged consumed files, and `scripts/` only for tested, deterministic automation with relative paths and clear errors.
 5. Validate the artifact structurally and with one representative request before reporting completion.
+
+## Maintain an existing Skill
+
+- For direct or named Skill maintenance, review the complete target. Preserve its identity and trigger, consumers, resources, relative links and fragments, portability, and capability boundaries.
+- For cross-artifact wording, use the shared maintenance method in RPIR Maintain Copilot Artifacts Skill for bidirectional rule mapping and shared preservation; keep Skill-specific safeguards here.
 
 ## Resource layout
 

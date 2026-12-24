@@ -15,10 +15,11 @@ Choose an agent only when role ownership, context isolation, distinct tools, del
 ## Scope, role, and inputs
 
 - Default to repository scope under `.github/agents/`. Inspect existing customizations, `AGENTS.md`, `CLAUDE.md`, workflow documentation, and repository validation conventions before drafting.
+- Identify the existing owner of relevant guidance and its consumers. Refine that owner first when it can meet the need within its existing scope; propose a separate artifact only when no suitable owner fits. Do not broaden an owner's scope or duplicate its contract to force reuse.
 - State the role, phase objective, responsibilities, explicit exclusions, required inputs, expected output, any justified handoff target, approval requirements, and required tools. Ask for unknown validation commands before considering terminal access; do not invent a command.
 - Keep coordinator instructions focused on orchestration rather than copying repository standards owned elsewhere.
-- For Toolkit suite roles, apply agent model selection (`rpir-agent-model-selection` skill): justify a capability/consequence classification and one supported model/reasoning-policy recommendation, and add the role to the authoritative profile. The approved Copilot-native target uses one supported runtime ID as a preferred model per role. Establish the exact reference and path evidence before configuring it, and disclose unresolved evidence instead of silently inheriting or inventing a literal. The current candidate assigns `fusion`/standard/preferred to four coordinators and `hydrafusion` to 14 specialists; do not assume either applies to future roles without deliberate assessment. Do not use a fallback array or routine task-call override.
-- For the current 18-role profile, coordinators author `reasoning-effort: standard` and `model-policy: preferred`; the 14 `hydrafusion` specialists omit `reasoning-effort` and `model-policy` for Fusion-managed reasoning, not an effective setting. Omission does not clear inherited or external configuration or establish observed effective effort. Do not add an effort value without a separately supported and approved policy.
+- For Toolkit suite roles, apply agent model selection (`rpir-agent-model-selection` skill): justify a capability/consequence classification and one supported model/reasoning-policy recommendation, and add the role to the authoritative profile. The approved Copilot-native target uses one supported runtime ID as a preferred model per role. Establish the exact reference and path evidence before configuring it, and disclose unresolved evidence instead of silently inheriting or inventing a literal. The current candidate assigns `fusion`/standard/preferred to four coordinators and `fusion` to 14 specialists; do not assume either applies to future roles without deliberate assessment. Do not use a fallback array or routine task-call override.
+- For the current 18-role profile, coordinators author `reasoning-effort: standard` and `model-policy: preferred`; the 14 `fusion` specialists omit `reasoning-effort` and `model-policy` for Fusion-managed reasoning, not an effective setting. Omission does not clear inherited or external configuration or establish observed effective effort. Do not add an effort value without a separately supported and approved policy.
 - Distinguish the assigned model and reasoning policy from observed effective model and effort. Report an unobservable effective model as "not observable" and an observed fallback with unavailable reason as "cause not exposed"; do not infer fallback from missing telemetry or call a known wrong default a pass. Runtime behavior and compatibility remain unverified. Do not assume parent configuration or promise picker precedence. Overrides require an evidenced supported route, and escalation grants no authority.
 
 ## Least-privilege capabilities and delegation
@@ -35,6 +36,11 @@ Choose an agent only when role ownership, context isolation, distinct tools, del
 
 - Define a next action only when phases are logically sequenced; identify and verify the existing receiving role and required physical input. The prospective native route is a deliberate engineer-sent request to that role, without fixed wording or slash dependency. Policy effective at invocation governs bootstrap; no policy edit self-upgrades a session or makes an earlier invocation retroactive.
 - Where inspection or approval is needed, keep the transition manual. Selection, a suggestion or unsent prefill is not approval, permission or authority. If target, sequencing or approval is unknown, stop the affected transition and resolve it.
+
+## Maintain an existing agent
+
+- For a direct request naming an existing agent, review the complete target and capture its baseline word and character counts before editing.
+- Preserve its role, tools, model/profile, explicit Skill loading, authority, delegation, and handoffs. For cross-artifact wording, use the shared maintenance method in RPIR Maintain Copilot Artifacts Skill for bidirectional rule mapping and shared preservation; keep agent-specific safeguards here.
 
 ## Expected output
 

@@ -25,7 +25,7 @@
     {
       "name": "ukho-copilot-toolkit",
       "source": "./plugins/ukho-copilot-toolkit",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Run the RPIR (Research, Plan, Implement, Review) lifecycle with coordinator agents, specialist workers, and supporting skills."
     },
     {

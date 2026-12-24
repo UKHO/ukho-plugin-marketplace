@@ -1,6 +1,6 @@
 # ADR <consumer-assigned ID>: <decision title>
 
-Keep this ADR self-contained: context, rationale, realistic alternatives and decision conditions remain understandable without local lifecycle records. Link supporting evidence once with its inspected section/version where material, but never substitute an unreadable link for a decision or actual agreement. Omit irrelevant optional fields, not unknown conditions or exact Plan bindings; do not keep a running Q&A/change diary. This presentation guidance does not grant ADR authorship or status-write authority.
+Keep this ADR self-contained: context, rationale, realistic alternatives and decision conditions remain understandable without local lifecycle records. Link supporting evidence once with its inspected section/version where material, but never substitute an unreadable link for a decision or actual agreement. Omit irrelevant optional fields, not unknown conditions or exact Plan bindings; do not keep a running Q&A/change diary. Apply the [documentation-writing Skill](../../rpir-documentation-writing/SKILL.md) as shared editorial guidance; it does not replace these ADR-specific requirements. This presentation guidance does not grant ADR authorship or status-write authority.
 
 ## Record metadata
 
@@ -65,6 +65,19 @@ Reuse verified appropriate existing ADR coverage without duplication. Group choi
 
 ---
 
-Adapt sections to relevance and verified consumer requirements. This template does not establish enterprise governance, an approval matrix, required status vocabulary, a directory or renderer. Fresh `Accepted` requires actual applicable decision authority and agreement evidence; Research acknowledgment, Research/Plan/Review invocation, answers, reports, workers, Runner, role/picker selection, automatic Skill loading, quotes, automatic continuation, unsent prefill and delivery acceptance do not supply it. Only an eligible deliberate Implement request (manual Implement/remediation Skill invocation or retained natural-language request) with the inspected physical approved Plan under already-effective policy signs off listed complete exact Proposed snapshots without duplicate routine approval. The [core exact-record effect](../../rpir-lifecycle-core/SKILL.md#prospective-exact-adr-sign-off-recording-effect) owns separate coordinator-only Accepted/date/agreement metadata persistence and complete per-record readback; invocation alone is not persistence. On correction/resume verify unchanged already-recorded Accepted postimages, original exact Plan binding and agreement/recording evidence without requiring Proposed, re-signing or rewriting metadata. Changed/superseded content, uncertain agreement or unverifiable recording holds only dependent effects; preserve independent successes. Prior invocation/edits are not retroactive/self-activating and grant no general or worker/Runner/Review/helper ADR authorship. Preserve accepted/superseded rationale and other metadata; do not rewrite history.
+Adapt sections to relevance and verified consumer requirements. This template does not establish enterprise governance, an approval matrix, required status vocabulary, a directory or renderer.
 
-Unconditional Accepted requires all applicable required decision approvals and decision-critical conditions to be satisfied. Otherwise retain Proposed or an explicitly qualified/pending state according to evidenced consumer conventions. Record actual agreement evidence and outstanding conditions separately from delivery approval and acceptance.
+## Status and authorship safeguards
+
+- **Fresh `Accepted`:** Requires actual applicable decision authority and agreement evidence. Research acknowledgment, Research/Plan/Review invocation, answers, reports, workers, Runner, role/picker selection, automatic Skill loading, quotes, automatic continuation, unsent prefill and delivery acceptance do not supply it.
+- **Qualifying sign-off:** Only an eligible deliberate Implement request (manual Implement/remediation Skill invocation or retained natural-language request) with the inspected physical approved Plan under already-effective policy signs off listed complete exact Proposed snapshots without duplicate routine approval.
+- **Separate recording:** The [core exact-record effect](../../rpir-lifecycle-core/SKILL.md#prospective-exact-adr-sign-off-recording-effect) owns separate coordinator-only Accepted/date/agreement metadata persistence and complete per-record readback; invocation alone is not persistence.
+- **Correction or resume:** Verify unchanged already-recorded Accepted postimages, original exact Plan binding and agreement/recording evidence without requiring Proposed, re-signing or rewriting metadata.
+- **Affected effects:** Changed/superseded content, uncertain agreement or unverifiable recording holds only dependent effects; preserve independent successes.
+- **Authority and history:** Prior invocation/edits are not retroactive/self-activating and grant no general or worker/Runner/Review/helper ADR authorship. Preserve accepted/superseded rationale and other metadata; do not rewrite history.
+
+## Decision-state conditions
+
+- Unconditional Accepted requires all applicable required decision approvals and decision-critical conditions to be satisfied.
+- Otherwise retain Proposed or an explicitly qualified/pending state according to evidenced consumer conventions.
+- Record actual agreement evidence and outstanding conditions separately from delivery approval and acceptance.

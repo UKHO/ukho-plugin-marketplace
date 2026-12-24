@@ -32,6 +32,8 @@ environments:
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-prompt
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-copilot-skill
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-create-runbook
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-documentation-writing
+      - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-failure-report
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-implement
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-lifecycle-core
       - ../../../../plugins/ukho-copilot-toolkit/skills/rpir-local-git-checkpoints
