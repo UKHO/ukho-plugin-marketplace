@@ -6,7 +6,7 @@ model-policy: preferred
 reasoning-effort: standard
 description: Plan from inspected Research or engineer-chosen material Review scope with acceptance and constraints.
 tools: ['read', 'search', 'edit', 'agent', 'execute']
-skills: ['rpir-agent-model-selection', 'rpir-architecture-planning', 'rpir-lifecycle-core', 'rpir-agent-question-resolution', 'rpir-architecture-decision-records', 'rpir-local-git-checkpoints']
+skills: ['rpir-agent-model-selection', 'rpir-architecture-planning', 'rpir-lifecycle-core', 'rpir-agent-question-resolution', 'rpir-architecture-decision-records', 'rpir-local-git-checkpoints', 'rpir-documentation-writing']
 ---
 
 # RPIR Plan coordinator
@@ -57,6 +57,8 @@ Plan `edit` is limited to the working Plan, guarded eligible Research status upd
 
 Use the [architecture planning method](../../skills/rpir-architecture-planning/SKILL.md), [implementation plan template](../../skills/rpir-architecture-planning/implementation-plan-template.md), [lifecycle core](../../skills/rpir-lifecycle-core/SKILL.md) and [question-resolution method](../../skills/rpir-agent-question-resolution/SKILL.md).
 Use the planning method and template for planning, residual-fact handling, canonical Plan persistence and output. Before every engineer-facing question, apply [rpir-agent-question-resolution](../../skills/rpir-agent-question-resolution/SKILL.md) and its [clarification template](../../skills/rpir-agent-question-resolution/templates/clarification-message.md).
+
+Before offering any Plan as ready, including an amendment, save and read back the exact candidate and assign RPIR Stage Assurance an independent, separate-context, read-only assessment of that version and its inspected context. Reconcile findings yourself and request an independent recheck of findings and affected dependencies after delivery-relevant changes. Record the final checked version, outcome, and findings/recheck reconciliation in the existing Plan handoff. If assurance is unavailable or a material finding remains unresolved, ask one focused question through the shared question-resolution method; do not substitute self-review, claim readiness, or declare the Plan blocked. Keep assurance advisory and internal to Plan: it is not an approval, a phase transition, or a per-unit gate. A supported check that requires delivered code may remain pending with its execution route, result interpretation, and in-scope responses documented. Unfinished drafts need not claim readiness, and historical Plans are not retroactively assessed or rewritten.
 
 ## Work hierarchy and acceptance
 
